@@ -1,6 +1,7 @@
 import datetime
 import time
 from admin_auto_filters.filters import AutocompleteFilter
+from djbs import djbs_constants
 from moodle import Moodle
 from django.db import models
 from django.db.models import (
@@ -393,6 +394,22 @@ class ConviteInline(admin.StackedInline):
     stacked_cols = "1"
 
 
+class OutrasInstituicoesInline(admin.StackedInline):
+    model = Convite
+    fields = ["casa"]
+    autocomplete_fields = ("casa",)
+    # extra = 0
+    verbose_name = _("outra instituição")
+    verbose_name_plural = _("outras instituições")
+    stacked_cols = 1
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "casa" and field is not None:
+            field.label = _("Órgão visitante")
+        return field
+
+
 class ModuloInline(admin.StackedInline):
     model = Modulo
     fields = (
@@ -438,6 +455,7 @@ class ParticipantesEventoInline(admin.TabularInline):
 
 class ParticipanteInline(admin.StackedInline):
     model = Participante
+    # extra = 0
     fields = ("casa_legislativa", ("cpf", "email"), "nome", "local_trabalho")
     autocomplete_fields = ["casa_legislativa"]
     stacked_cols = "1"
@@ -1790,6 +1808,8 @@ class EventoAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
 
 @admin.register(Visita)
 class VisitaAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
+    fieldset_style = djbs_constants.STYLE_TAB
+    inlineset_style = djbs_constants.STYLE_TAB
     resource_classes = [VisitaResource]
     fieldsets = (
         (
@@ -1853,7 +1873,7 @@ class VisitaAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
         "solicitante",
         "num_processo",
     )
-    inlines = [ParticipanteInline]
+    inlines = [OutrasInstituicoesInline]
 
     def get_form(self, request, obj, change, **kwargs):
         form = super().get_form(request, obj, change, **kwargs)
@@ -1867,6 +1887,24 @@ class VisitaAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
                 form.base_fields["tipo_evento"].queryset.first().pk
             )
         return form
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        """
+        Filtra as opções do campo 'status' apenas para o formulário do admin da Visita.
+        """
+        if db_field.name == "status":
+            # Filtra e mantém apenas Previsto, Realizado e Cancelado
+            kwargs["choices"] = [
+                choice
+                for choice in Evento.STATUS_CHOICES
+                if choice[0]
+                in [
+                    Evento.STATUS_PREVISTO,
+                    Evento.STATUS_REALIZADO,
+                    Evento.STATUS_CANCELADO,
+                ]
+            ]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
     @admin.display(description=_("SIGAD"), ordering="num_processo")
     def get_link_sigad(self, obj):
