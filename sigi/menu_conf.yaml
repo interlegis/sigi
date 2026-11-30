@@ -143,8 +143,9 @@ main_menu:
       - title: Seminários
         view_name: admin:eventos_evento_changelist
         querystr: tipo_evento__categoria__exact=S
-      - title: Visitas Interlegis
-        view_name: admin:eventos_visita_changelist
+  - title: Visitas Interlegis
+    icon: openhouse
+    view_name: admin:eventos_visita_changelist
   - title: Servidores
     icon: badge
     children:

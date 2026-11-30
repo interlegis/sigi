@@ -262,14 +262,6 @@ DJBSTHEME = {
     "INLINESET_STYLE": djbs_constants.STYLE_TAB,
     "BADGERIZE_FACETS": True,
     "HIDE_ORIGINAL": True,
-    "ICONS": {
-        "chart": "bi bi-graph-up",
-        "checklist": "bi bi-list-check",
-        "create": "bi bi-node-plus",
-        "money": "bi bi-coin",
-        "refresh": "bi bi-arrow-clockwise",
-        "speak": "bi bi-megaphone",
-    },
 }
 
 # tinyMCE rich text editor settings

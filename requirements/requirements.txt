@@ -35,7 +35,7 @@ uritemplate==4.2.0
 url-normalize==3.0.0
 weasyprint==70.0
 xlsxwriter==3.2.9
-djbs-theme @ git+https://github.com/interlegis/djbs-theme.git@v1.0.9
+djbs-theme @ git+https://github.com/interlegis/djbs-theme.git@v1.0.10
 django-dashboard @ git+https://github.com/interlegis/django-dashboard.git
 dx-job-controller @ git+https://github.com/interlegis/dx-job-controller.git@v1.0.5
 django-appconfig @ git+https://github.com/interlegis/django-appconfig.git@v1.0.0
