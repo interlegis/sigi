@@ -1808,8 +1808,8 @@ class EventoAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
 
 @admin.register(Visita)
 class VisitaAdmin(AsciifyQParameter, ExportActionMixin, admin.ModelAdmin):
-    fieldset_style = djbs_constants.STYLE_TAB
-    inlineset_style = djbs_constants.STYLE_TAB
+    fieldset_style = djbs_constants.STYLE_CARD
+    inlineset_style = djbs_constants.STYLE_CARD
     resource_classes = [VisitaResource]
     fieldsets = (
         (
