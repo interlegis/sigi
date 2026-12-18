@@ -19,6 +19,9 @@ services:
       - "8000:80"
     volumes:
       - ../volumes/media:/srv/interlegis/sigi/media
+    env_file:
+      - path: ./.env
+        required: false
     environment:
       - LANG=pt_BR.UTF-8
       - DATABASE_URL=psql://sigi:sigi@sigidb:5432/sigi

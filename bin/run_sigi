@@ -1,26 +1,47 @@
 #!/bin/bash
 
-# This script expects the following ENV variables:
-# $SOCKS : Path to the dir that holds unix socket file
-#           - Defined as /srv/interlegis/socks in Dockerfile
-# $HOME  : Path to app home work dir.
-#           - Defined as /srv/interlegis/sigi in Dockerfile
+set -e
 
+# Este script depende da existência da seguintes variáveis de ambiente:
+# $SOCKS : Path para o dir que contém o arquivo unix socket
+#           - Definido como /srv/interlegis/socks no Dockerfile
+# $HOME  : Path para o work dir da aplicação.
+#           - Definido como /srv/interlegis/sigi no Dockerfile
+
+# Criar arquivo .env para o SIGI
+echo "Criando arquivo .env ..."
+printf "\n\nSECRET_KEY=%s\n" "$(python manage.py generate_secret_key)" > ${HOME}/sigi/.env
+env >> ${HOME}/sigi/.env
+chmod 600 ${HOME}/sigi/.env
+echo "...feito!"
+
+# Salva as variáveis de ambiente atuais do container
+echo "Salvando as variáveis de ambiente atuais do container..."
+export -p > /etc/container_env.sh
+chmod 600 /etc/container_env.sh
+echo "...feito!"
+
+# Aplica migrações no banco de dados
+echo "Migrando dados ..."
+python ${HOME}/manage.py migrate
+echo "...feito!"
+
+# Inicia os serviços em background
+echo "Iniciando os serviços em background..."
+service cron start
+service nginx start
+echo "...feito!"
+
+# Inicia o gunicorn para executar a aplicação
 NAME="sigi"
 SOCKFILE=$SOCKS/sigi.sock
 NUM_WORKERS=3 # = 2 * CPUs + 1
 DJANGO_SETTINGS_MODULE=sigi.settings
 DJANGO_WSGI_MODULE=sigi.wsgi
 
-echo "Preparing environment and data..."
-${HOME}/bin/prepare_environment.sh
-echo "... done!"
-
-echo "Starting $NAME as `whoami`..."
+echo "Iniciando $NAME como usuário `whoami`..."
 
 cd ${HOME}
-export DJANGO_SETTINGS_MODULE=$DJANGO_SETTINGS_MODULE
-export PYTHONPATH=${HOME}:$PYTHONPATH
 
 exec gunicorn ${DJANGO_WSGI_MODULE}:application \
 --name $NAME \
